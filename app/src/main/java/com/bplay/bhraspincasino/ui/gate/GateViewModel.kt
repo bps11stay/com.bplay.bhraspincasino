@@ -3,7 +3,6 @@ package com.bplay.bhraspincasino.ui.gate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bplay.bhraspincasino.domain.ResolveOfferLinkUseCase
-import com.bplay.bhraspincasino.push.PushLaunch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -25,7 +24,6 @@ class GateViewModel(private val resolveOfferLink: ResolveOfferLinkUseCase) : Vie
 
     private var started = false
     private var pageEverShown = false
-    private var lastPush: PushLaunch? = null
     private var sentLink: String? = null
     private var shownPage: String? = null
     private var failedRetries = 0
@@ -33,9 +31,9 @@ class GateViewModel(private val resolveOfferLink: ResolveOfferLinkUseCase) : Vie
 
     fun dispatch(intent: GateIntent) {
         when (intent) {
-            is GateIntent.ColdStart -> if (!started) {
+            GateIntent.ColdStart -> if (!started) {
                 started = true
-                open(intent.push)
+                open()
             } else {
                 reattach()
             }
@@ -43,11 +41,6 @@ class GateViewModel(private val resolveOfferLink: ResolveOfferLinkUseCase) : Vie
             GateIntent.Restored -> {
                 started = true
                 pageEverShown = true
-            }
-
-            is GateIntent.PushTapped -> {
-                started = true
-                open(intent.push)
             }
 
             is GateIntent.PageReady -> {
@@ -63,11 +56,10 @@ class GateViewModel(private val resolveOfferLink: ResolveOfferLinkUseCase) : Vie
         }
     }
 
-    private fun open(push: PushLaunch?) {
-        lastPush = push
+    private fun open() {
         failedRetries = 0
         openJob?.cancel()
-        openJob = viewModelScope.launch { send(GateCommand.Load(linkFor(push))) }
+        openJob = viewModelScope.launch { send(GateCommand.Load(resolveOfferLink())) }
     }
 
     private fun reattach() {
@@ -84,7 +76,7 @@ class GateViewModel(private val resolveOfferLink: ResolveOfferLinkUseCase) : Vie
         openJob = viewModelScope.launch {
             delay(wait)
             val command =
-                if (pageEverShown) GateCommand.Reload else GateCommand.Load(linkFor(lastPush))
+                if (pageEverShown) GateCommand.Reload else GateCommand.Load(resolveOfferLink())
             send(command)
         }
     }
@@ -93,9 +85,6 @@ class GateViewModel(private val resolveOfferLink: ResolveOfferLinkUseCase) : Vie
         if (command is GateCommand.Load) sentLink = command.url
         _commands.send(command)
     }
-
-    private suspend fun linkFor(push: PushLaunch?): String =
-        push?.offerUrl ?: resolveOfferLink(clickId = push?.clickId)
 
     private companion object {
         const val FIRST_RETRY_DELAY_MILLIS = 1_000L

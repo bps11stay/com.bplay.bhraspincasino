@@ -9,12 +9,11 @@ class ResolveOfferLinkUseCase(
     private val composer: OfferLinkComposer,
 ) {
 
-    suspend operator fun invoke(clickId: String? = null): String = coroutineScope {
+    suspend operator fun invoke(): String = coroutineScope {
         val advertisingId = async { advertisingIds.advertisingId() }
         val pushToken = async { pushTokens.pushToken() }
         composer.compose(
             advertisingId = advertisingId.await(),
-            clickId = clickId,
             pushToken = pushToken.await(),
         )
     }
