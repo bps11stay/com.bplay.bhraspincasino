@@ -10,20 +10,23 @@ class OfferLinkComposerTest {
         OfferLinkComposer(OfferEndpoint(baseUrl = "https://host.test/path", source = "src"))
 
     @Test
-    fun `link carries the source, advertising id and push token`() {
-        val link = composer.compose(advertisingId = "aaid-1", pushToken = "token-1")
+    fun `link carries the source and advertising id`() {
+        val link = composer.compose(advertisingId = "aaid-1")
 
-        assertEquals("https://host.test/path?track_sr=src&track_gi=aaid-1&track_ph=token-1", link)
+        assertEquals("https://host.test/path?track_sr=src&track_gi=aaid-1", link)
     }
 
     @Test
-    fun `missing ids are sent empty and values are url encoded`() {
-        val link =
-            composer.compose(advertisingId = null, pushToken = "abc:APA91/x+y")
+    fun `missing advertising id is sent empty`() {
+        val link = composer.compose(advertisingId = null)
 
-        assertEquals(
-            "https://host.test/path?track_sr=src&track_gi=&track_ph=abc%3AAPA91%2Fx%2By",
-            link
-        )
+        assertEquals("https://host.test/path?track_sr=src&track_gi=", link)
+    }
+
+    @Test
+    fun `values are url encoded`() {
+        val link = composer.compose(advertisingId = "a:b/x+y")
+
+        assertEquals("https://host.test/path?track_sr=src&track_gi=a%3Ab%2Fx%2By", link)
     }
 }
