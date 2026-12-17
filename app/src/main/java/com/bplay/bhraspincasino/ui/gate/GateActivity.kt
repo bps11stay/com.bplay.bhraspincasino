@@ -22,15 +22,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bplay.bhraspincasino.BuildConfig
 import com.bplay.bhraspincasino.databinding.ActivityGateBinding
-import com.bplay.bhraspincasino.push.NotificationPermissionRequest
-import com.bplay.bhraspincasino.push.PushLaunch
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class GateActivity : ComponentActivity() {
 
     private val viewModel: GateViewModel by viewModel()
-    private val notificationPermission = NotificationPermissionRequest(this)
     private val chromeClient = GateChromeClient(openPicker = ::openFilePicker)
     private val filePicker =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -59,15 +56,8 @@ class GateActivity : ComponentActivity() {
         if (pageState != null && binding.gateWeb.restoreState(pageState) != null) {
             viewModel.dispatch(GateIntent.Restored)
         } else {
-            viewModel.dispatch(GateIntent.ColdStart(takePush(intent)))
+            viewModel.dispatch(GateIntent.ColdStart)
         }
-        if (savedInstanceState == null) notificationPermission.askIfNeeded()
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        takePush(intent)?.let { viewModel.dispatch(GateIntent.PushTapped(it)) }
     }
 
     override fun onResume() {
@@ -171,15 +161,6 @@ class GateActivity : ComponentActivity() {
         true
     } catch (_: ActivityNotFoundException) {
         false
-    }
-
-    private fun takePush(intent: Intent?): PushLaunch? {
-        if (intent == null) return null
-        val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
-        val push = if (fromHistory) null else PushLaunch.from(intent)
-        intent.removeExtra(PushLaunch.KEY_CLICK_ID)
-        intent.removeExtra(PushLaunch.KEY_OFFER_URL)
-        return push
     }
 
     private companion object {

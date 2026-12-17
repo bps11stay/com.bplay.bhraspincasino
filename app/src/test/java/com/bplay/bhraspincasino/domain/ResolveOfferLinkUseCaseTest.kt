@@ -11,35 +11,29 @@ class ResolveOfferLinkUseCaseTest {
         OfferLinkComposer(OfferEndpoint(baseUrl = "https://host.test/path", source = "src"))
 
     @Test
-    fun `link carries the advertising id, push token and click id`() = runTest {
+    fun `link carries the advertising id`() = runTest {
         val resolve = ResolveOfferLinkUseCase(
             advertisingIds = FixedAdvertisingId("aaid-1"),
-            pushTokens = FixedPushToken("token-1"),
             composer = composer,
         )
 
         assertEquals(
-            "https://host.test/path?track_sr=src&track_gi=aaid-1&track_cl=pub-42&track_ph=token-1",
-            resolve(clickId = "pub-42"),
+            "https://host.test/path?track_sr=src&track_gi=aaid-1",
+            resolve(),
         )
     }
 
     @Test
-    fun `unavailable sources still produce a link`() = runTest {
+    fun `unavailable advertising id still produces a link`() = runTest {
         val resolve = ResolveOfferLinkUseCase(
             advertisingIds = FixedAdvertisingId(null),
-            pushTokens = FixedPushToken(null),
             composer = composer,
         )
 
-        assertEquals("https://host.test/path?track_sr=src&track_gi=&track_ph=", resolve())
+        assertEquals("https://host.test/path?track_sr=src&track_gi=", resolve())
     }
 
     private class FixedAdvertisingId(private val value: String?) : AdvertisingIdSource {
         override suspend fun advertisingId(): String? = value
-    }
-
-    private class FixedPushToken(private val value: String?) : PushTokenSource {
-        override suspend fun pushToken(): String? = value
     }
 }
