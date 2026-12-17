@@ -11,7 +11,7 @@ class ResolveOfferLinkUseCaseTest {
         OfferLinkComposer(OfferEndpoint(baseUrl = "https://host.test/path", source = "src"))
 
     @Test
-    fun `link carries the advertising id, push token and click id`() = runTest {
+    fun `link carries the advertising id and push token`() = runTest {
         val resolve = ResolveOfferLinkUseCase(
             advertisingIds = FixedAdvertisingId("aaid-1"),
             pushTokens = FixedPushToken("token-1"),
@@ -19,8 +19,8 @@ class ResolveOfferLinkUseCaseTest {
         )
 
         assertEquals(
-            "https://host.test/path?track_sr=src&track_gi=aaid-1&track_cl=pub-42&track_ph=token-1",
-            resolve(clickId = "pub-42"),
+            "https://host.test/path?track_sr=src&track_gi=aaid-1&track_ph=token-1",
+            resolve(),
         )
     }
 
