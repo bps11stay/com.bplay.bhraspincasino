@@ -22,7 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.bplay.bhraspincasino.BuildConfig
 import com.bplay.bhraspincasino.databinding.ActivityGateBinding
-import com.bplay.bhraspincasino.push.NotificationPermissionRequest
 import com.bplay.bhraspincasino.push.PushLaunch
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -30,7 +29,6 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class GateActivity : ComponentActivity() {
 
     private val viewModel: GateViewModel by viewModel()
-    private val notificationPermission = NotificationPermissionRequest(this)
     private val chromeClient = GateChromeClient(openPicker = ::openFilePicker)
     private val filePicker =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -61,7 +59,6 @@ class GateActivity : ComponentActivity() {
         } else {
             viewModel.dispatch(GateIntent.ColdStart(takePush(intent)))
         }
-        if (savedInstanceState == null) notificationPermission.askIfNeeded()
     }
 
     override fun onNewIntent(intent: Intent) {
